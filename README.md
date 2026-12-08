@@ -1,6 +1,6 @@
 # Packet Tracer: First Steps
 
-A free, interactive beginner's guide to Cisco Packet Tracer, in a single HTML page.
+A interactive beginner's guide to Cisco Packet Tracer, in a single HTML page.
 
 Learners install Packet Tracer, tour the interface, build a network of two PCs and a switch, and test it with `ping`. The page includes:
 

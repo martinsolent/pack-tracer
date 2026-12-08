@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packet Tracer: First Steps</title>
+<meta name="description" content="A free, interactive beginner's guide to Cisco Packet Tracer. Install it, learn the interface, build a two-PC network and test it with ping.">
+<style>
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1c2330; --muted:#5a6475; --line:#dde2ea;
+  --accent:#1f6feb; --accent-soft:#e6efff; --ok:#1a7f37; --ok-soft:#e3f5e8;
+  --bad:#c62828; --bad-soft:#fdecec; --warn-soft:#fff6db; --warn:#8a6100;
+  --code:#0f1720; --code-ink:#d6f5d6; --shadow:0 1px 3px rgba(20,30,50,.08);
+  --radius:12px;
+}
+[data-theme="dark"]{
+  --bg:#0f141b; --panel:#171e28; --ink:#e6ebf2; --muted:#9aa5b5; --line:#2a3442;
+  --accent:#58a6ff; --accent-soft:#16263d; --ok:#3fb950; --ok-soft:#13291b;
+  --bad:#f47067; --bad-soft:#2d1717; --warn-soft:#2b2410; --warn:#e3b341;
+  --code:#05080c; --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--accent)}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:var(--accent-soft);padding:.1em .35em;border-radius:5px}
+button{font:inherit;cursor:pointer}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:99;background:var(--panel);padding:8px}
+
+/* top bar */
+header.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.top-inner{display:flex;align-items:center;gap:16px;padding:10px 20px;max-width:1280px;margin:0 auto}
+.brand{font-weight:700;white-space:nowrap}
+.brand span{color:var(--accent)}
+.bar-wrap{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.bar{flex:1;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+.bar-label{font-size:.85rem;color:var(--muted);white-space:nowrap}
+.icon-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:.85rem}
+.icon-btn:hover{border-color:var(--accent)}
+#menuBtn{display:none}
+
+/* layout */
+.layout{display:grid;grid-template-columns:260px 1fr;gap:28px;max-width:1280px;margin:0 auto;padding:24px 20px 80px}
+nav.side{position:sticky;top:76px;align-self:start}
+nav.side ol{list-style:none;margin:0;padding:0}
+nav.side li a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:.95rem}
+nav.side li a:hover,nav.side li a.active{background:var(--accent-soft)}
+.ring{--p:0;width:26px;height:26px;border-radius:50%;flex:none;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;font-size:.7rem;font-weight:700}
+.ring::before{content:attr(data-n);width:20px;height:20px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.ring.done::before{content:"✓";color:var(--ok)}
+.side-foot{margin-top:16px;font-size:.85rem;color:var(--muted)}
+main{min-width:0}
+
+/* sections */
+section.chapter{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:28px 32px;margin-bottom:28px;box-shadow:var(--shadow)}
+section.chapter>h2{margin:0 0 4px;font-size:1.6rem}
+.kicker{color:var(--accent);font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.lead{color:var(--muted);margin-top:0}
+h3{margin:28px 0 8px}
+
+/* steps */
+ol.steps{list-style:none;padding:0;margin:16px 0;counter-reset:s}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:auto 1fr;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;transition:background .2s,border-color .2s}
+ol.steps>li.checked{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+ol.steps>li>label{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+ol.steps input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--ok);cursor:pointer}
+.stepnum{font-weight:700;color:var(--muted);min-width:1.6em}
+.stepnum::before{content:counter(s) "."}
+.step-body strong:first-child{display:block}
+.step-body p{margin:.3em 0}
+
+.tip,.warn,.info{border-radius:10px;padding:12px 16px;margin:16px 0;border-left:4px solid}
+.tip{background:var(--ok-soft);border-color:var(--ok)}
+.warn{background:var(--warn-soft);border-color:var(--warn)}
+.info{background:var(--accent-soft);border-color:var(--accent)}
+.tip b,.warn b,.info b{display:block;margin-bottom:2px}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h4{margin:0 0 4px}
+
+/* quiz */
+.quiz{border:2px dashed var(--line);border-radius:var(--radius);padding:18px 22px;margin-top:28px}
+.quiz h3{margin-top:0}
+.q{margin:14px 0 18px}
+.q p{font-weight:600;margin:0 0 8px}
+.q label{display:block;padding:8px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.q label:hover{border-color:var(--accent)}
+.q input{margin-right:8px;accent-color:var(--accent)}
+.q label.right{background:var(--ok-soft);border-color:var(--ok)}
+.q label.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .why{display:none;font-size:.92rem;color:var(--muted);margin-top:6px}
+.q.answered .why{display:block}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.score{margin-left:12px;font-weight:600}
+
+/* interface tour */
+.tour{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(220px,1fr);gap:18px;margin:16px 0}
+.tour svg{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.hot{cursor:pointer}
+.hot rect.zone{fill:var(--accent);fill-opacity:0;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 4;transition:fill-opacity .2s}
+.hot:hover rect.zone,.hot:focus rect.zone,.hot.on rect.zone{fill-opacity:.18}
+.hot:focus{outline:none}
+.hot .pin{fill:var(--accent)}
+.hot .pin-t{fill:#fff;font:700 13px system-ui;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.tour-info{border:1px solid var(--line);border-radius:10px;padding:16px}
+.tour-info h4{margin:0 0 6px}
+.tour-seen{font-size:.85rem;color:var(--muted)}
+.mock-t{font:12px system-ui;fill:var(--muted)}
+.mock-b{fill:var(--panel);stroke:var(--line)}
+
+/* builder */
+.builder{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:18px 0}
+.b-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.palette-item{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;touch-action:none;user-select:none}
+.palette-item:hover{border-color:var(--accent)}
+.palette-item svg{width:22px;height:22px}
+.tool-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px}
+.tool-btn[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.b-hint{font-size:.85rem;color:var(--muted);margin-left:auto}
+.b-main{display:grid;grid-template-columns:1fr 260px}
+#canvas{width:100%;height:auto;display:block;background:
+  radial-gradient(circle,var(--line) 1px,transparent 1px) 0 0/20px 20px,var(--panel);touch-action:none;user-select:none}
+.canvas-wrap{overflow-x:auto;min-width:0}
+.dev{cursor:grab}
+.dev.dragging{cursor:grabbing}
+.dev .box{fill:var(--panel);stroke:var(--muted);stroke-width:1.5}
+.dev.sel .box{stroke:var(--accent);stroke-width:3}
+.dev.cable-from .box{stroke:var(--warn);stroke-width:3;stroke-dasharray:5 3}
+.dev text{font:600 13px system-ui;fill:var(--ink);text-anchor:middle;pointer-events:none}
+.dev .ip{font:500 11px ui-monospace,monospace;fill:var(--muted)}
+.link{stroke:#222;stroke-width:3}
+[data-theme="dark"] .link{stroke:#aab4c3}
+.link-hit{stroke:transparent;stroke-width:14;cursor:pointer}
+.light{fill:var(--ok)}
+.light.amber{fill:#e8a400}
+.packet{fill:#f2c037;stroke:#7a5b00;stroke-width:1.5}
+.ghost-line{stroke:var(--warn);stroke-width:2;stroke-dasharray:6 4;pointer-events:none}
+.b-side{border-left:1px solid var(--line);padding:12px 14px;font-size:.92rem;background:var(--bg)}
+.b-side h4{margin:0 0 8px}
+.b-side label{display:block;font-size:.8rem;color:var(--muted);margin-top:8px}
+.b-side input,.b-side select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.b-side .row{display:flex;gap:6px;margin-top:10px}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{padding:3px 0 3px 24px;position:relative}
+.checks li::before{content:"○";position:absolute;left:2px;color:var(--muted)}
+.checks li.ok::before{content:"✓";color:var(--ok);font-weight:700}
+.msg{font-size:.88rem;padding:8px 10px;border-radius:8px;margin-top:10px;display:none}
+.msg.show{display:block}
+.msg.bad{background:var(--bad-soft);color:var(--bad)}
+.msg.good{background:var(--ok-soft);color:var(--ok)}
+.term{background:var(--code);color:var(--code-ink);font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px 14px;border-top:1px solid var(--line)}
+.term-out{min-height:110px;max-height:230px;overflow:auto;white-space:pre-wrap;margin:0}
+.term-in{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.term-in select,.term-in input{font:inherit;background:transparent;color:var(--code-ink);border:1px solid #2c3a2c;border-radius:6px;padding:4px 6px}
+.term-in input{flex:1;min-width:160px}
+.term-in select option{color:#000}
+
+/* finish */
+.badge{display:none;text-align:center;padding:28px;border:2px solid var(--ok);border-radius:var(--radius);background:var(--ok-soft);margin-top:16px}
+.badge.show{display:block;animation:pop .5s ease}
+.badge .medal{font-size:3rem}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+footer{color:var(--muted);font-size:.85rem;text-align:center;padding:20px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:16px 12px 60px}
+  nav.side{display:none;position:fixed;top:56px;left:0;right:0;z-index:15;background:var(--panel);padding:12px;border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+  nav.side.open{display:block}
+  #menuBtn{display:inline-block}
+  section.chapter{padding:20px 18px}
+  .tour,.b-main{grid-template-columns:1fr}
+  .b-side{border-left:0;border-top:1px solid var(--line)}
+  .b-hint{margin-left:0;width:100%}
+  .brand small{display:none}
+}
+@media (max-width:600px){
+  .top-inner{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}
+  .brand{flex:1;font-size:.95rem}
+  .bar-wrap{order:3;flex-basis:100%}
+  #menuBtn,#themeBtn{padding:4px 8px}
+  nav.side{top:84px}
+}
+@media print{header.top,nav.side,.builder,.quiz{display:none}.layout{display:block}}
+</style>
+</head>
+<body>
+<a class="skip" href="#welcome">Skip to content</a>
+
+<header class="top">
+  <div class="top-inner">
+    <button id="menuBtn" class="icon-btn" aria-expanded="false" aria-controls="side">☰ Sections</button>
+    <div class="brand">Packet Tracer <span>First Steps</span></div>
+    <div class="bar-wrap" aria-live="polite">
+      <div class="bar" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barFill"></i></div>
+      <span class="bar-label" id="barLabel">0 of 0 steps</span>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark mode">◐</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Sections">
+  <ol id="navList"></ol>
+  <div class="side-foot">
+    <p>Your ticks are saved in this browser, so you can close the page and come back later.</p>
+    <button class="icon-btn" id="resetBtn">Reset my progress</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- 1. WELCOME -->
+<section class="chapter" id="welcome" data-title="Welcome">
+  <div class="kicker">Section 1 · about 5 minutes</div>
+  <h2>Welcome</h2>
+  <p class="lead">This guide takes you from nothing to a working network in Cisco Packet Tracer. You don't need any networking knowledge, and you don't need to buy any equipment.</p>
+
+  <h3>What is Packet Tracer?</h3>
+  <p>Packet Tracer is a free program from Cisco that lets you build pretend networks on your computer. You drag in computers, switches and routers, plug cables between them and watch data move about, just as it would on real kit. It's widely used to teach networking because you can experiment, break things and start again without spending a penny.</p>
+
+  <h3>What you'll build</h3>
+  <p>By the end of this guide you'll have two PCs talking to each other through a switch, and you'll prove it with a command called <code>ping</code>.</p>
+  <svg viewBox="0 0 520 130" role="img" aria-label="Diagram: PC0 connected to Switch0, which is connected to PC1" style="max-width:520px;width:100%;display:block;margin:10px auto">
+    <g font-family="system-ui" font-size="13" text-anchor="middle" fill="currentColor">
+      <line x1="110" y1="60" x2="220" y2="60" stroke="currentColor" stroke-width="3"/>
+      <line x1="300" y1="60" x2="410" y2="60" stroke="currentColor" stroke-width="3"/>
+      <rect x="40" y="30" width="70" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="60" y="80" width="30" height="6" fill="currentColor"/>
+      <text x="75" y="110">PC0</text><text x="75" y="126" font-size="11" opacity=".7">192.168.1.10</text>
+      <rect x="220" y="44" width="80" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M235 54h50M235 66h50" stroke="currentColor" stroke-width="2"/>
+      <text x="260" y="100">Switch0</text>
+      <rect x="410" y="30" width="70" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="430" y="80" width="30" height="6" fill="currentColor"/>
+      <text x="445" y="110">PC1</text><text x="445" y="126" font-size="11" opacity=".7">192.168.1.11</text>
+    </g>
+  </svg>
+
+  <h3>How this guide works</h3>
+  <div class="grid2">
+    <div class="card"><h4>☑ Tick as you go</h4>Each step has a checkbox. The bar at the top shows how far you've got.</div>
+    <div class="card"><h4>❓ Quick quizzes</h4>Most sections end with two or three questions to check it's sunk in.</div>
+    <div class="card"><h4>🖱 Practise here</h4>A mini network builder on this page lets you rehearse before trying the real thing.</div>
+  </div>
+
+  <ol class="steps">
+    <li data-step="w1"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Check you have a suitable computer</strong>
+      <p>Packet Tracer runs on Windows 10 or 11 (64-bit), macOS 12 or newer, and Ubuntu 22.04 or 24.04. It won't run on a Chromebook, iPad or phone, but you can still read this guide and use the practice builder on them.</p></div></li>
+    <li data-step="w2"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Set aside about an hour</strong>
+      <p>Most people finish in 45 to 60 minutes. Your progress saves automatically if you need a break.</p></div></li>
+  </ol>
+</section>
+
+<!-- 2. INSTALL -->
+<section class="chapter" id="install" data-title="Install Packet Tracer">
+  <div class="kicker">Section 2 · about 15 minutes</div>
+  <h2>Install Packet Tracer</h2>
+  <p class="lead">Packet Tracer is free, but Cisco asks you to sign up for a Networking Academy account before you can download it.</p>
+
+  <div class="warn"><b>Only download from Cisco</b>Lots of websites offer "free Packet Tracer downloads". Some are out of date and some bundle in malware. Always get it from the official Cisco Networking Academy site.</div>
+
+  <ol class="steps">
+    <li data-step="i1"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Go to the Cisco Networking Academy course page</strong>
+      <p>Open <a href="https://www.netacad.com/courses/getting-started-cisco-packet-tracer" target="_blank" rel="noopener">Getting Started with Cisco Packet Tracer</a> on netacad.com. It's a free, self-paced course that comes with the download.</p></div></li>
+    <li data-step="i2"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Create a free account</strong>
+      <p>Click <b>Get Started</b> or <b>Sign Up</b>. You can register with an email address, or sign in with an existing Google account. Confirm your email if asked.</p></div></li>
+    <li data-step="i3"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Enrol in the course and find the download</strong>
+      <p>Once you're enrolled, look for the <b>Download Packet Tracer</b> link inside the course (it's usually in the first module, and on your NetAcad <b>Resources</b> page). The page layout changes from time to time, so if you can't see it, search the site for "Packet Tracer download".</p></div></li>
+    <li data-step="i4"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Pick the installer for your computer</strong>
+      <div class="grid2" style="margin:8px 0 0">
+        <div class="card"><h4>Windows</h4>The 64-bit <code>.exe</code> installer.</div>
+        <div class="card"><h4>macOS</h4>The <code>.dmg</code> file.</div>
+        <div class="card"><h4>Ubuntu</h4>The <code>.deb</code> package.</div>
+      </div></div></li>
+    <li data-step="i5"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Run the installer</strong>
+      <p><b>Windows:</b> double-click the file, accept the licence and keep the default options.<br>
+      <b>macOS:</b> open the .dmg and run the installer inside it. If macOS blocks it, open <i>System Settings › Privacy &amp; Security</i> and click <b>Open Anyway</b>.<br>
+      <b>Ubuntu:</b> in a terminal, run <code>sudo apt install ./</code> followed by the file name.</p></div></li>
+    <li data-step="i6"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Open Packet Tracer and sign in</strong>
+      <p>The first time it starts, Packet Tracer asks you to log in. Use the same Networking Academy account (or Google) that you just created. Tick "Keep me logged in" so you're not asked every time.</p></div></li>
+  </ol>
+
+  <div class="tip"><b>Stuck?</b>If the login window never appears or closes straight away, check your internet connection and try again. Packet Tracer needs to be online the first time you sign in.</div>
+
+  <div class="quiz" data-quiz="install">
+    <h3>Quick check</h3>
+    <div class="q" data-answer="b">
+      <p>1. Where should you download Packet Tracer from?</p>
+      <label><input type="radio" name="qi1" value="a">Any site that comes up first in a search</label>
+      <label><input type="radio" name="qi1" value="b">Cisco Networking Academy (netacad.com)</label>
+      <label><input type="radio" name="qi1" value="c">An app store on your phone</label>
+      <div class="why">Cisco's own site always has the current, safe version. Other sites may be out of date or bundle in unwanted software.</div>
+    </div>
+    <div class="q" data-answer="c">
+      <p>2. What do you need before you can use Packet Tracer?</p>
+      <label><input type="radio" name="qi2" value="a">A paid Cisco licence</label>
+      <label><input type="radio" name="qi2" value="b">Real Cisco switches plugged into your computer</label>
+      <label><input type="radio" name="qi2" value="c">A free Networking Academy account</label>
+      <div class="why">Packet Tracer is free. You just sign in with a free NetAcad account (or Google) the first time you open it.</div>
+    </div>
+    <button class="btn" data-check>Check answers</button><span class="score" aria-live="polite"></span>
+  </div>
+</section>
+
+<!-- 3. INTERFACE -->
+<section class="chapter" id="interface" data-title="Tour the interface">
+  <div class="kicker">Section 3 · about 10 minutes</div>
+  <h2>Tour the interface</h2>
+  <p class="lead">When you open Packet Tracer you get a big empty workspace with tools around the edge. Click each numbered area on the drawing below to find out what it does.</p>
+
+  <div class="tour">
+    <svg viewBox="0 0 640 420" id="tourSvg" role="group" aria-label="Simplified drawing of the Packet Tracer window with clickable areas">
+      <!-- window -->
+      <rect x="10" y="10" width="620" height="400" rx="8" class="mock-b"/>
+      <rect x="10" y="10" width="620" height="26" rx="8" fill="var(--line)"/>
+      <text x="30" y="27" class="mock-t">File  Edit  Options  View  Tools  Extensions  Window  Help</text>
+      <rect x="10" y="36" width="620" height="28" fill="var(--bg)" stroke="var(--line)"/>
+      <g fill="var(--muted)"><rect x="22" y="43" width="14" height="14" rx="2"/><rect x="42" y="43" width="14" height="14" rx="2"/><rect x="62" y="43" width="14" height="14" rx="2"/><rect x="88" y="43" width="14" height="14" rx="2"/><rect x="108" y="43" width="14" height="14" rx="2"/></g>
+      <rect x="10" y="64" width="560" height="22" fill="var(--bg)" stroke="var(--line)"/>
+      <text x="22" y="79" class="mock-t" font-weight="700">Logical</text><text x="80" y="79" class="mock-t">Physical</text>
+      <rect x="10" y="86" width="560" height="234" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="290" y="205" class="mock-t" text-anchor="middle">Workspace</text>
+      <rect x="570" y="64" width="60" height="256" fill="var(--bg)" stroke="var(--line)"/>
+      <g fill="var(--muted)"><rect x="590" y="78" width="20" height="20" rx="3"/><rect x="590" y="108" width="20" height="20" rx="3"/><rect x="590" y="138" width="20" height="20" rx="3"/><rect x="590" y="168" width="20" height="20" rx="3"/><rect x="590" y="198" width="20" height="20" rx="3"/></g>
+      <rect x="10" y="320" width="620" height="90" fill="var(--bg)" stroke="var(--line)"/>
+      <g fill="var(--muted)"><rect x="22" y="332" width="22" height="22" rx="3"/><rect x="50" y="332" width="22" height="22" rx="3"/><rect x="78" y="332" width="22" height="22" rx="3"/><rect x="106" y="332" width="22" height="22" rx="3"/><rect x="22" y="362" width="22" height="22" rx="3"/><rect x="50" y="362" width="22" height="22" rx="3"/><rect x="78" y="362" width="22" height="22" rx="3"/><rect x="106" y="362" width="22" height="22" rx="3"/></g>
+      <g fill="var(--muted)"><rect x="150" y="336" width="30" height="30" rx="4"/><rect x="190" y="336" width="30" height="30" rx="4"/><rect x="230" y="336" width="30" height="30" rx="4"/><rect x="270" y="336" width="30" height="30" rx="4"/></g>
+      <text x="530" y="395" class="mock-t" text-anchor="middle">Realtime | Simulation</text>
+      <!-- hotspots added by script -->
+    </svg>
+    <div class="tour-info" id="tourInfo" aria-live="polite">
+      <h4>Click a number to start</h4>
+      <p>Each numbered box on the drawing is a part of the real Packet Tracer window. Click one, or tab to it and press Enter.</p>
+      <p class="tour-seen" id="tourSeen">You've looked at 0 of 7 areas.</p>
+    </div>
+  </div>
+  <p style="font-size:.88rem;color:var(--muted)">This is a simplified drawing, not a screenshot. Your version may look a little different, especially the icons, but the areas sit in the same places.</p>
+
+  <ol class="steps">
+    <li data-step="t1"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Look at all seven areas in the drawing above</strong><p>This box ticks itself once you've clicked all seven.</p></div></li>
+    <li data-step="t2"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Find the same areas in your real Packet Tracer</strong>
+      <p>Open Packet Tracer next to this page and spot each one: the menu bar, the Logical tab, the workspace, the device boxes at the bottom left, and the Realtime/Simulation tabs at the bottom right.</p></div></li>
+    <li data-step="t3"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Hover over a device icon</strong>
+      <p>In the bottom-left box, click <b>End Devices</b> (the icon that looks like a computer) and hover over the icons that appear next to it. A label pops up with each device's name, such as <i>PC</i> or <i>Laptop</i>.</p></div></li>
+  </ol>
+
+  <div class="quiz" data-quiz="interface">
+    <h3>Quick check</h3>
+    <div class="q" data-answer="a">
+      <p>1. Which mode lets you watch packets travel one step at a time?</p>
+      <label><input type="radio" name="qt1" value="a">Simulation mode</label>
+      <label><input type="radio" name="qt1" value="b">Realtime mode</label>
+      <label><input type="radio" name="qt1" value="c">Physical view</label>
+      <div class="why">Simulation mode pauses the network so you can step through each packet. Realtime mode runs everything at normal speed.</div>
+    </div>
+    <div class="q" data-answer="c">
+      <p>2. Where do you pick devices such as PCs and switches?</p>
+      <label><input type="radio" name="qt2" value="a">The File menu</label>
+      <label><input type="radio" name="qt2" value="b">The right-hand toolbar</label>
+      <label><input type="radio" name="qt2" value="c">The boxes at the bottom left of the window</label>
+      <div class="why">Device-type boxes sit in the bottom-left corner. Choosing a type shows the individual devices beside it.</div>
+    </div>
+    <button class="btn" data-check>Check answers</button><span class="score" aria-live="polite"></span>
+  </div>
+</section>
+
+<!-- 4. BUILD -->
+<section class="chapter" id="build" data-title="Build the network">
+  <div class="kicker">Section 4 · about 15 minutes</div>
+  <h2>Build the network</h2>
+  <p class="lead">Time to build. You'll add two PCs and a switch, plug them together and give each PC an address so they can find each other.</p>
+
+  <div class="info"><b>Two words you'll need</b>A <b>switch</b> is a box that connects devices on the same network, a bit like a multi-way adaptor for network cables. An <b>IP address</b> is a number like 192.168.1.10 that identifies each computer on a network, rather like a house number on a street.</div>
+
+  <h3>Practise first (optional)</h3>
+  <p>Have a go in the mini builder below. It works like a very cut-down Packet Tracer. When the checklist on the right is all ticks, you're ready to do it for real.</p>
+
+  <div class="builder" id="builder">
+    <div class="b-toolbar" role="toolbar" aria-label="Network builder tools">
+      <button class="palette-item" data-add="pc" title="Drag onto the canvas, or click to add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>PC</button>
+      <button class="palette-item" data-add="switch" title="Drag onto the canvas, or click to add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01"/></svg>Switch</button>
+      <button class="tool-btn" id="cableBtn" aria-pressed="false">⚡ Cable</button>
+      <button class="tool-btn" id="clearBtn">Clear all</button>
+      <span class="b-hint" id="bHint">Drag a PC or Switch onto the canvas.</span>
+    </div>
+    <div class="b-main">
+      <div class="canvas-wrap"><svg id="canvas" viewBox="0 0 720 380" role="application" aria-label="Network canvas">
+        <g id="linksG"></g><g id="devsG"></g><g id="fxG"></g>
+      </svg></div>
+      <aside class="b-side" id="bSide">
+        <h4>Checklist</h4>
+        <ul class="checks" id="bChecks">
+          <li data-c="pcs">Two PCs on the canvas</li>
+          <li data-c="sw">One switch on the canvas</li>
+          <li data-c="cab">Both PCs cabled to the switch</li>
+          <li data-c="ip">Both PCs have an IP address</li>
+          <li data-c="net">Addresses are in the same network</li>
+        </ul>
+        <div id="devPanel" style="margin-top:14px"></div>
+        <div class="msg" id="bMsg" role="status"></div>
+      </aside>
+    </div>
+    <div class="term" id="term">
+      <pre class="term-out" id="termOut" aria-live="polite">Packet Tracer PC Command Line (practice)
+Build the network above, then try:  ping 192.168.1.11
+</pre>
+      <form class="term-in" id="termForm" autocomplete="off">
+        <select id="termPc" aria-label="Which PC to type on"></select>
+        <span>&gt;</span>
+        <input id="termCmd" aria-label="Command" placeholder="ping 192.168.1.11" spellcheck="false">
+        <button class="btn" type="submit" style="padding:4px 12px">Run</button>
+      </form>
+    </div>
+  </div>
+
+  <h3>Now do it in Packet Tracer</h3>
+  <ol class="steps">
+    <li data-step="b1"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Add two PCs</strong>
+      <p>In the bottom-left box, click <b>End Devices</b>, then drag the <b>PC</b> icon into the workspace. Do it again so you have two. Packet Tracer names them <b>PC0</b> and <b>PC1</b>.</p></div></li>
+    <li data-step="b2"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Add a switch</strong>
+      <p>Click <b>Network Devices</b>, then <b>Switches</b>, and drag the <b>2960</b> switch into the workspace between the PCs. It's called <b>Switch0</b>.</p></div></li>
+    <li data-step="b3"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Choose the right cable</strong>
+      <p>Click <b>Connections</b> (the lightning bolt icon). Pick the <b>Copper Straight-Through</b> cable, which is a solid black line. This is the normal cable for plugging a PC into a switch.</p></div></li>
+    <li data-step="b4"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Connect PC0 to the switch</strong>
+      <p>Click <b>PC0</b> and choose <b>FastEthernet0</b> from the list. Then click <b>Switch0</b> and choose <b>FastEthernet0/1</b>.</p></div></li>
+    <li data-step="b5"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Connect PC1 to the switch</strong>
+      <p>Pick the straight-through cable again. Click <b>PC1</b> › <b>FastEthernet0</b>, then <b>Switch0</b> › <b>FastEthernet0/2</b>.</p></div></li>
+    <li data-step="b6"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Wait for green lights</strong>
+      <p>Small dots appear at each end of the cables. They start <b>orange</b> while the switch gets ready, then turn <b>green</b> after about 30 seconds. Green means the link is up. If you're impatient, the fast-forward button at the bottom right speeds this up.</p></div></li>
+    <li data-step="b7"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Give PC0 an address</strong>
+      <p>Click <b>PC0</b>, open the <b>Desktop</b> tab and click <b>IP Configuration</b>. Make sure <b>Static</b> is selected, then type:</p>
+      <p>IPv4 Address: <code>192.168.1.10</code><br>Subnet Mask: <code>255.255.255.0</code> (this often fills in by itself when you click the box)</p>
+      <p>Close the window. There's no Save button; it keeps what you typed.</p></div></li>
+    <li data-step="b8"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Give PC1 an address</strong>
+      <p>Do the same for <b>PC1</b>, using IPv4 Address <code>192.168.1.11</code> and Subnet Mask <code>255.255.255.0</code>.</p></div></li>
+    <li data-step="b9"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Save your work</strong>
+      <p>Choose <b>File › Save As</b> and save it as <code>my-first-network.pkt</code> somewhere you'll find it again.</p></div></li>
+  </ol>
+
+  <div class="tip"><b>Why the same first three numbers?</b>With a subnet mask of 255.255.255.0, the first three parts of the address (192.168.1) name the network, and the last part (10 or 11) names the computer. Two PCs can only talk directly if they're on the same network, so both must start 192.168.1.</div>
+
+  <div class="quiz" data-quiz="build">
+    <h3>Quick check</h3>
+    <div class="q" data-answer="b">
+      <p>1. Which cable do you normally use to connect a PC to a switch?</p>
+      <label><input type="radio" name="qb1" value="a">Console cable</label>
+      <label><input type="radio" name="qb1" value="b">Copper straight-through</label>
+      <label><input type="radio" name="qb1" value="c">Fibre</label>
+      <div class="why">A copper straight-through cable is the standard choice between a PC and a switch.</div>
+    </div>
+    <div class="q" data-answer="a">
+      <p>2. PC0 is 192.168.1.10 with mask 255.255.255.0. Which address for PC1 would let them talk?</p>
+      <label><input type="radio" name="qb2" value="a">192.168.1.25</label>
+      <label><input type="radio" name="qb2" value="b">192.168.2.10</label>
+      <label><input type="radio" name="qb2" value="c">192.168.1.10</label>
+      <div class="why">192.168.1.25 is on the same network (192.168.1) and isn't already in use. 192.168.2.10 is a different network, and 192.168.1.10 is already taken by PC0.</div>
+    </div>
+    <div class="q" data-answer="c">
+      <p>3. What does a green dot on a cable end mean?</p>
+      <label><input type="radio" name="qb3" value="a">The cable is the wrong type</label>
+      <label><input type="radio" name="qb3" value="b">Data is being blocked</label>
+      <label><input type="radio" name="qb3" value="c">The link is up and working</label>
+      <div class="why">Green means the link is up. Orange means it's still starting, and red means something is wrong.</div>
+    </div>
+    <button class="btn" data-check>Check answers</button><span class="score" aria-live="polite"></span>
+  </div>
+</section>
+
+<!-- 5. PING -->
+<section class="chapter" id="ping" data-title="Test with ping">
+  <div class="kicker">Section 5 · about 10 minutes</div>
+  <h2>Test with ping</h2>
+  <p class="lead"><code>ping</code> sends a small "are you there?" message to another computer and waits for it to answer. If replies come back, your network works.</p>
+
+  <ol class="steps">
+    <li data-step="p1"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Open the command prompt on PC0</strong>
+      <p>Click <b>PC0</b>, go to the <b>Desktop</b> tab and click <b>Command Prompt</b>. A black window opens with <code>C:\&gt;</code> waiting for you.</p></div></li>
+    <li data-step="p2"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Ping PC1</strong>
+      <p>Type <code>ping 192.168.1.11</code> and press <kbd>Enter</kbd>.</p></div></li>
+    <li data-step="p3"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Read the result</strong>
+      <p>Success looks like four lines starting <code>Reply from 192.168.1.11</code>, then <code>Lost = 0 (0% loss)</code>.</p>
+      <p>Don't worry if the <b>first</b> one says <code>Request timed out</code>. PC0 is still finding out where PC1 is, and the rest should work. If <b>all four</b> time out, check the troubleshooting list below.</p></div></li>
+    <li data-step="p4"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Ping back the other way</strong>
+      <p>Open the Command Prompt on <b>PC1</b> and type <code>ping 192.168.1.10</code>. You should get replies from PC0.</p></div></li>
+    <li data-step="p5"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Optional: watch it in Simulation mode</strong>
+      <p>Click the <b>Simulation</b> tab at the bottom right. Run the ping again, then press <b>Capture / Forward</b> (the play-style button) a few times. You'll see little envelopes travel from PC0, through the switch, to PC1 and back. Click <b>Realtime</b> to go back to normal.</p></div></li>
+  </ol>
+
+  <h3>If ping doesn't work</h3>
+  <div class="grid2">
+    <div class="card"><h4>1. Are the lights green?</h4>Orange means wait a bit longer. Red means the cable's in the wrong place or is the wrong type.</div>
+    <div class="card"><h4>2. Are the addresses right?</h4>Recheck IP Configuration on both PCs. A single typo (like 192.168.1.1 instead of .11) will stop it working.</div>
+    <div class="card"><h4>3. Same network?</h4>Both PCs need the same first three numbers and the same subnet mask, 255.255.255.0.</div>
+    <div class="card"><h4>4. Pinging the right address?</h4>From PC0, ping PC1's address, not PC0's own.</div>
+  </div>
+
+  <div class="tip"><b>Try it in the practice builder too</b>Scroll back up to the mini builder in Section 4 and type a ping into its command line. Try breaking it on purpose (change an address, or delete a cable) and see what happens.</div>
+
+  <div class="quiz" data-quiz="ping">
+    <h3>Quick check</h3>
+    <div class="q" data-answer="b">
+      <p>1. You ping PC1 and get four "Reply from" lines. What does that tell you?</p>
+      <label><input type="radio" name="qp1" value="a">PC1 is switched off</label>
+      <label><input type="radio" name="qp1" value="b">The two PCs can reach each other</label>
+      <label><input type="radio" name="qp1" value="c">The cable needs replacing</label>
+      <div class="why">Each reply means PC1 received the message and answered, so the network is working.</div>
+    </div>
+    <div class="q" data-answer="a">
+      <p>2. Only the first ping says "Request timed out" and the other three reply. Is something wrong?</p>
+      <label><input type="radio" name="qp2" value="a">No, the first one is often lost while the PC finds its neighbour</label>
+      <label><input type="radio" name="qp2" value="b">Yes, you need to start again</label>
+      <label><input type="radio" name="qp2" value="c">Yes, the switch is faulty</label>
+      <div class="why">The first ping can time out while PC0 learns PC1's hardware address. If the rest reply, all is well.</div>
+    </div>
+    <button class="btn" data-check>Check answers</button><span class="score" aria-live="polite"></span>
+  </div>
+</section>
+
+<!-- 6. WRAP UP -->
+<section class="chapter" id="wrap" data-title="Wrap-up">
+  <div class="kicker">Section 6 · about 5 minutes</div>
+  <h2>Wrap-up</h2>
+  <p class="lead">Well done. You've installed Packet Tracer, found your way round it, built a network and proved it works.</p>
+
+  <h3>What you learned</h3>
+  <ul>
+    <li>Packet Tracer is a free Cisco simulator for building and testing networks.</li>
+    <li>A switch connects devices on the same network, using straight-through cables.</li>
+    <li>Each PC needs an IP address, and PCs talk directly only when they're on the same network.</li>
+    <li><code>ping</code> checks whether one computer can reach another.</li>
+  </ul>
+
+  <h3>Ideas to try next</h3>
+  <ol class="steps">
+    <li data-step="x1"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Add a third PC</strong><p>Connect PC2 to FastEthernet0/3 on the switch, give it 192.168.1.12 and ping it from both other PCs.</p></div></li>
+    <li data-step="x2"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Break it on purpose</strong><p>Change PC1 to 192.168.2.11 and ping again. Watch it fail, then put it back. Knowing what failure looks like makes troubleshooting much easier.</p></div></li>
+    <li data-step="x3"><label><input type="checkbox"><span class="stepnum"></span></label>
+      <div class="step-body"><strong>Carry on with the full course</strong><p>The free <a href="https://www.netacad.com/courses/getting-started-cisco-packet-tracer" target="_blank" rel="noopener">Getting Started with Cisco Packet Tracer</a> course on NetAcad goes further, including routers and wireless.</p></div></li>
+  </ol>
+
+  <div class="badge" id="badge" role="status">
+    <div class="medal">🏅</div>
+    <h3 style="margin:6px 0">You finished!</h3>
+    <p style="margin:0">Every step is ticked. You've built and tested your first network in Packet Tracer.</p>
+  </div>
+</section>
+
+</main>
+</div>
+<footer>A free beginner's guide. Cisco and Packet Tracer are trademarks of Cisco Systems, Inc. This guide is not made or endorsed by Cisco.</footer>
+
+<script>
+(() => {
+const KEY = 'ptfs-progress-v1';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
+state.steps = state.steps || {}; state.quiz = state.quiz || {}; state.tour = state.tour || [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+/* ---------- theme ---------- */
+const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const setTheme = t => { document.documentElement.dataset.theme = t; state.theme = t; save(); };
+setTheme(state.theme || (prefersDark ? 'dark' : 'light'));
+$('#themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+/* ---------- nav + progress ---------- */
+const chapters = $$('section.chapter');
+const navList = $('#navList');
+chapters.forEach((ch, i) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<a href="#${ch.id}"><span class="ring" data-n="${i + 1}"></span>${ch.dataset.title}</a>`;
+  navList.appendChild(li);
+});
+const side = $('#side'), menuBtn = $('#menuBtn');
+menuBtn.onclick = () => { const o = side.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', o); };
+navList.addEventListener('click', e => { if (e.target.closest('a')) { side.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false); } });
+
+const allSteps = $$('ol.steps > li[data-step]');
+function refresh() {
+  let done = 0;
+  allSteps.forEach(li => { const on = !!state.steps[li.dataset.step]; li.classList.toggle('checked', on); $('input', li).checked = on; if (on) done++; });
+  const pct = allSteps.length ? Math.round(done / allSteps.length * 100) : 0;
+  $('#barFill').style.width = pct + '%';
+  $('.bar').setAttribute('aria-valuenow', pct);
+  $('#barLabel').textContent = `${done} of ${allSteps.length} steps`;
+  chapters.forEach((ch, i) => {
+    const s = $$('ol.steps > li[data-step]', ch); const d = s.filter(li => state.steps[li.dataset.step]).length;
+    const ring = $$('.ring', navList)[i]; const p = s.length ? d / s.length * 100 : 0;
+    ring.style.setProperty('--p', p); ring.classList.toggle('done', s.length > 0 && d === s.length);
+  });
+  const badge = $('#badge'); const all = done === allSteps.length;
+  if (all && !badge.classList.contains('show')) badge.classList.add('show');
+  if (!all) badge.classList.remove('show');
+}
+allSteps.forEach(li => $('input', li).addEventListener('change', e => { state.steps[li.dataset.step] = e.target.checked; save(); refresh(); }));
+const tickStep = id => { if (!state.steps[id]) { state.steps[id] = true; save(); refresh(); } };
+
+$('#resetBtn').onclick = () => {
+  if (!confirmReset()) return;
+  state = { steps: {}, quiz: {}, tour: [], theme: state.theme }; save();
+  $$('.quiz').forEach(resetQuiz); tourSeen.clear(); renderTourSeen(); refresh();
+  window.scrollTo({ top: 0 });
+};
+// inline two-click confirm instead of a browser dialog
+let resetArmed = false, resetTimer;
+function confirmReset() {
+  const b = $('#resetBtn');
+  if (resetArmed) { resetArmed = false; b.textContent = 'Reset my progress'; clearTimeout(resetTimer); return true; }
+  resetArmed = true; b.textContent = 'Click again to confirm';
+  resetTimer = setTimeout(() => { resetArmed = false; b.textContent = 'Reset my progress'; }, 4000);
+  return false;
+}
+
+// highlight current section in nav
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { $$('a', navList).forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id)); } });
+}, { rootMargin: '-40% 0px -55% 0px' });
+chapters.forEach(c => io.observe(c));
+
+/* ---------- quizzes ---------- */
+function resetQuiz(qz) {
+  $$('.q', qz).forEach(q => { q.classList.remove('answered'); $$('label', q).forEach(l => l.classList.remove('right', 'wrong')); $$('input', q).forEach(i => i.checked = false); });
+  $('.score', qz).textContent = '';
+}
+function markQuiz(qz, silent) {
+  let right = 0, answered = 0; const qs = $$('.q', qz);
+  qs.forEach(q => {
+    const sel = $('input:checked', q); $$('label', q).forEach(l => l.classList.remove('right', 'wrong'));
+    if (!sel) { q.classList.remove('answered'); return; }
+    answered++; q.classList.add('answered');
+    const ok = sel.value === q.dataset.answer; if (ok) right++;
+    sel.closest('label').classList.add(ok ? 'right' : 'wrong');
+    if (!ok) $(`input[value="${q.dataset.answer}"]`, q).closest('label').classList.add('right');
+  });
+  const sc = $('.score', qz);
+  if (!answered) { if (!silent) sc.textContent = 'Pick an answer first.'; return; }
+  sc.textContent = right === qs.length ? `${right} of ${qs.length}. Spot on! 🎉` : `${right} of ${qs.length}. Read the explanations and try again if you like.`;
+}
+$$('.quiz').forEach(qz => {
+  const id = qz.dataset.quiz; const saved = state.quiz[id] || {};
+  $$('.q', qz).forEach((q, i) => {
+    if (saved[i]) { const inp = $(`input[value="${saved[i]}"]`, q); if (inp) inp.checked = true; }
+    $$('input', q).forEach(inp => inp.addEventListener('change', () => {
+      state.quiz[id] = state.quiz[id] || {}; state.quiz[id][i] = inp.value; save();
+      q.classList.remove('answered'); $$('label', q).forEach(l => l.classList.remove('right', 'wrong'));
+    }));
+  });
+  $('[data-check]', qz).onclick = () => markQuiz(qz);
+  if (Object.keys(saved).length) markQuiz(qz, true);
+});
+
+/* ---------- interface tour ---------- */
+const TOUR = [
+  { x: 14, y: 12, w: 612, h: 22, t: 'Menu bar', d: 'The usual File, Edit and View menus. <b>File</b> is where you create, open and save your network files (they end in <code>.pkt</code>).' },
+  { x: 14, y: 38, w: 130, h: 24, t: 'Main toolbar', d: 'Shortcuts for New, Open, Save, Print and Zoom. Hover over any icon to see what it does.' },
+  { x: 14, y: 66, w: 140, h: 18, t: 'Logical and Physical tabs', d: '<b>Logical</b> view shows how devices connect, and is where you\'ll spend nearly all your time. <b>Physical</b> view shows where devices sit in buildings and racks. Stay in Logical for this guide.' },
+  { x: 160, y: 120, w: 260, h: 150, t: 'Workspace', d: 'The big white area in the middle. You drag devices here, connect them with cables and click them to set them up.' },
+  { x: 574, y: 70, w: 52, h: 160, t: 'Common tools bar', d: 'Tools such as <b>Select</b> (the arrow), <b>Inspect</b>, <b>Delete</b> and <b>Place Note</b>. If you get stuck in a tool, press <kbd>Esc</kbd> or click Select to go back to normal.' },
+  { x: 16, y: 326, w: 290, h: 64, t: 'Device-type selection box', d: 'The bottom-left area. The left-hand icons choose a category (Network Devices, End Devices, Connections and so on). The icons to the right then show the actual devices you can drag into the workspace.' },
+  { x: 440, y: 378, w: 180, h: 26, t: 'Realtime and Simulation tabs', d: '<b>Realtime</b> runs the network at normal speed. <b>Simulation</b> pauses it so you can watch each packet move, step by step, which is great for seeing what\'s happening.' },
+];
+const tourSvg = $('#tourSvg'), tourInfo = $('#tourInfo'); const NS = 'http://www.w3.org/2000/svg';
+const tourSeen = new Set(state.tour);
+function renderTourSeen() {
+  $('#tourSeen').textContent = `You've looked at ${tourSeen.size} of ${TOUR.length} areas.`;
+  $$('.hot', tourSvg).forEach((g, i) => g.querySelector('.pin').style.fill = tourSeen.has(i) ? 'var(--ok)' : '');
+  if (tourSeen.size === TOUR.length) tickStep('t1');
+}
+TOUR.forEach((z, i) => {
+  const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'hot'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', `${i + 1}: ${z.t}`);
+  g.innerHTML = `<rect class="zone" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="4"/><circle class="pin" cx="${z.x + z.w - 2}" cy="${z.y + 2}" r="11"/><text class="pin-t" x="${z.x + z.w - 2}" y="${z.y + 2}">${i + 1}</text>`;
+  const open = () => {
+    $$('.hot', tourSvg).forEach(h => h.classList.remove('on')); g.classList.add('on');
+    tourSeen.add(i); state.tour = [...tourSeen]; save();
+    tourInfo.innerHTML = `<h4>${i + 1}. ${z.t}</h4><p>${z.d}</p><p class="tour-seen" id="tourSeen"></p>`;
+    renderTourSeen();
+  };
+  g.addEventListener('click', open); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  tourSvg.appendChild(g);
+});
+renderTourSeen();
+
+/* ---------- network builder ---------- */
+const canvas = $('#canvas'), devsG = $('#devsG'), linksG = $('#linksG'), fxG = $('#fxG');
+const W = matchMedia('(max-width:600px)').matches ? 440 : 720, H = 380;
+canvas.setAttribute('viewBox', `0 0 ${W} ${H}`);
+const net = { devs: [], links: [], seq: { pc: 0, switch: 0 } };
+let selected = null, cableMode = false, cableFrom = null, ghost = null;
+const hint = t => $('#bHint').textContent = t;
+const msg = (t, kind) => { const m = $('#bMsg'); m.textContent = t; m.className = 'msg' + (t ? ' show ' + kind : ''); };
+
+function svgPoint(evt) {
+  const pt = canvas.createSVGPoint(); pt.x = evt.clientX; pt.y = evt.clientY;
+  return pt.matrixTransform(canvas.getScreenCTM().inverse());
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const byId = id => net.devs.find(d => d.id === id);
+
+function addDevice(type, x, y) {
+  if (type === 'switch' && net.devs.some(d => d.type === 'switch')) { msg('This practice only needs one switch.', 'bad'); return null; }
+  if (type === 'pc' && net.devs.filter(d => d.type === 'pc').length >= 4) { msg('Four PCs is plenty for practice.', 'bad'); return null; }
+  const n = net.seq[type]++;
+  const d = { id: type + n + '_' + Date.now(), type, name: (type === 'pc' ? 'PC' : 'Switch') + n, x, y, ip: '', mask: '255.255.255.0' };
+  if (x == null) { // auto-place
+    const pcs = net.devs.filter(v => v.type === 'pc').length;
+    d.x = type === 'switch' ? W / 2 : [W * .18, W * .82, W * .18, W * .82][pcs]; d.y = type === 'switch' ? H / 2 - 20 : [140, 140, 280, 280][pcs];
+  }
+  net.devs.push(d); msg('', ''); render(); return d;
+}
+function removeDevice(d) {
+  net.devs = net.devs.filter(v => v !== d); net.links = net.links.filter(l => l.a !== d.id && l.b !== d.id);
+  if (selected === d.id) selected = null; render();
+}
+
+function icon(d) {
+  if (d.type === 'pc') return `<rect class="box" x="-34" y="-28" width="68" height="44" rx="6"/><rect x="-24" y="-20" width="48" height="28" rx="2" fill="var(--accent-soft)" stroke="var(--accent)"/><rect x="-12" y="16" width="24" height="6" fill="var(--muted)"/>`;
+  return `<rect class="box" x="-44" y="-18" width="88" height="36" rx="6"/><g fill="var(--muted)">${[-30, -18, -6, 6, 18, 30].map(x => `<rect x="${x - 4}" y="-6" width="8" height="8" rx="1"/>`).join('')}</g>`;
+}
+function portName(d, l) {
+  if (d.type === 'pc') return 'Fa0';
+  const links = net.links.filter(k => k.a === d.id || k.b === d.id);
+  return 'Fa0/' + (links.indexOf(l) + 1);
+}
+function render() {
+  linksG.innerHTML = ''; devsG.innerHTML = '';
+  net.links.forEach(l => {
+    const a = byId(l.a), b = byId(l.b);
+    const g = document.createElementNS(NS, 'g');
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+    const off = 48;
+    g.innerHTML = `<line class="link" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>
+      <line class="link-hit" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"><title>Click to remove this cable</title></line>
+      <circle class="light" cx="${a.x + ux * off}" cy="${a.y + uy * off}" r="5"/><circle class="light" cx="${b.x - ux * off}" cy="${b.y - uy * off}" r="5"/>`;
+    $('.link-hit', g).addEventListener('click', () => { if (!cableMode) { net.links = net.links.filter(k => k !== l); msg('Cable removed.', 'good'); render(); } });
+    linksG.appendChild(g);
+  });
+  net.devs.forEach(d => {
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'dev' + (selected === d.id ? ' sel' : '') + (cableFrom === d.id ? ' cable-from' : ''));
+    g.setAttribute('transform', `translate(${d.x},${d.y})`); g.dataset.id = d.id;
+    g.innerHTML = icon(d) + `<text y="${d.type === 'pc' ? 40 : 34}">${d.name}</text>` + (d.type === 'pc' ? `<text class="ip" y="${55}">${d.ip || 'no IP yet'}</text>` : '');
+    devsG.appendChild(g);
+  });
+  renderPanel(); updateChecks(); updateTermPcs();
+}
+
+// palette: drag or click
+$$('.palette-item').forEach(btn => {
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault(); const type = btn.dataset.add; let d = null; const startX = e.clientX, startY = e.clientY;
+    const move = ev => {
+      const r = canvas.getBoundingClientRect();
+      const inside = ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom;
+      if (!d && inside && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) { const p = svgPoint(ev); d = addDevice(type, p.x, p.y); if (d) selected = d.id; }
+      if (d) { const p = svgPoint(ev); d.x = clamp(p.x, 50, W - 50); d.y = clamp(p.y, 35, H - 65); render(); }
+    };
+    const up = ev => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+      if (!d && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) { d = addDevice(type); if (d) selected = d.id; render(); }
+      if (d) afterAdd();
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+  });
+});
+function afterAdd() {
+  const pcs = net.devs.filter(d => d.type === 'pc').length, sw = net.devs.some(d => d.type === 'switch');
+  if (pcs < 2 || !sw) hint('Add two PCs and one switch.');
+  else if (!allCabled()) hint('Now click ⚡ Cable, then click a PC and then the switch.');
+}
+
+// canvas interactions
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.dev');
+  if (!g) { if (!e.target.closest('.link-hit')) { selected = null; if (cableMode) { cableFrom = null; clearGhost(); } render(); } return; }
+  const d = byId(g.dataset.id);
+  if (cableMode) { handleCable(d); return; }
+  selected = d.id; const p = svgPoint(e); drag = { d, ox: p.x - d.x, oy: p.y - d.y, moved: false };
+  canvas.setPointerCapture(e.pointerId); render();
+});
+canvas.addEventListener('pointermove', e => {
+  const p = svgPoint(e);
+  if (drag) { drag.d.x = clamp(p.x - drag.ox, 50, W - 50); drag.d.y = clamp(p.y - drag.oy, 35, H - 65); drag.moved = true; render(); }
+  if (cableMode && cableFrom) { const a = byId(cableFrom); if (!ghost) { ghost = document.createElementNS(NS, 'line'); ghost.setAttribute('class', 'ghost-line'); fxG.appendChild(ghost); } ghost.setAttribute('x1', a.x); ghost.setAttribute('y1', a.y); ghost.setAttribute('x2', p.x); ghost.setAttribute('y2', p.y); }
+});
+canvas.addEventListener('pointerup', () => { drag = null; });
+function clearGhost() { if (ghost) { ghost.remove(); ghost = null; } }
+
+$('#cableBtn').onclick = () => setCable(!cableMode);
+function setCable(on) {
+  cableMode = on; cableFrom = null; clearGhost(); $('#cableBtn').setAttribute('aria-pressed', on);
+  hint(on ? 'Cable mode: click one device, then another to connect them. Click ⚡ Cable again to stop.' : 'Click a device to move it or set it up.');
+  render();
+}
+function handleCable(d) {
+  if (!cableFrom) { cableFrom = d.id; msg('', ''); render(); return; }
+  const a = byId(cableFrom); cableFrom = null; clearGhost();
+  if (a === d) { render(); return; }
+  if (a.type === d.type) { msg(a.type === 'pc' ? 'In this guide each PC plugs into the switch, not into another PC.' : 'Only one switch is needed here.', 'bad'); render(); return; }
+  if (net.links.some(l => (l.a === a.id && l.b === d.id) || (l.b === a.id && l.a === d.id))) { msg('Those two are already connected.', 'bad'); render(); return; }
+  const pc = a.type === 'pc' ? a : d;
+  if (net.links.some(l => l.a === pc.id || l.b === pc.id)) { msg(`${pc.name} only has one network port, and it's already in use.`, 'bad'); render(); return; }
+  const l = { a: a.id, b: d.id }; net.links.push(l);
+  const sw = a.type === 'switch' ? a : d;
+  msg(`Connected ${pc.name} Fa0 to ${sw.name} ${portName(sw, l)} with a straight-through cable.`, 'good');
+  render();
+  if (allCabled() && net.devs.filter(x => x.type === 'pc').length >= 2) { setCable(false); hint('Cabled! Now click each PC to give it an IP address.'); }
+}
+
+function renderPanel() {
+  const p = $('#devPanel'); const d = byId(selected);
+  if (!d) { p.innerHTML = '<p style="color:var(--muted);margin:0">Click a device to set it up.</p>'; return; }
+  if (d.type === 'switch') {
+    const n = net.links.filter(l => l.a === d.id || l.b === d.id).length;
+    p.innerHTML = `<h4>${d.name}</h4><p style="margin:0">A 24-port switch. ${n} port${n === 1 ? '' : 's'} in use. Switches don't need an IP address to do their job.</p><div class="row"><button class="tool-btn" data-del>Delete</button></div>`;
+  } else {
+    p.innerHTML = `<h4>${d.name} · IP Configuration</h4>
+      <label for="ipIn">IPv4 Address</label><input id="ipIn" value="${d.ip}" placeholder="192.168.1.10" inputmode="decimal">
+      <label for="maskIn">Subnet Mask</label><input id="maskIn" value="${d.mask}" inputmode="decimal">
+      <div class="row"><button class="btn" data-apply style="padding:5px 12px">Apply</button><button class="tool-btn" data-del>Delete</button></div>`;
+    const ipIn = $('#ipIn'), maskIn = $('#maskIn');
+    const apply = () => {
+      const ip = ipIn.value.trim(), mask = maskIn.value.trim();
+      if (ip && !validIp(ip)) { msg('That IP address isn\'t valid. It should be four numbers from 0 to 255 with dots, like 192.168.1.10.', 'bad'); return; }
+      if (!validMask(mask)) { msg('That subnet mask isn\'t valid. For this guide use 255.255.255.0.', 'bad'); return; }
+      const dup = ip && net.devs.find(v => v !== d && v.ip === ip);
+      if (dup) { msg(`${dup.name} already uses ${ip}. Each PC needs its own address.`, 'bad'); return; }
+      d.ip = ip; d.mask = mask; msg(`${d.name} is now ${ip || 'unset'}.`, 'good'); render();
+    };
+    $('[data-apply]', p).onclick = apply;
+    [ipIn, maskIn].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') apply(); }));
+  }
+  $('[data-del]', p).onclick = () => removeDevice(d);
+}
+$('#clearBtn').onclick = () => { net.devs = []; net.links = []; net.seq = { pc: 0, switch: 0 }; selected = null; setCable(false); msg('', ''); hint('Drag a PC or Switch onto the canvas.'); render(); };
+
+// helpers
+const ipNum = s => s.split('.').reduce((a, o) => (a << 8 >>> 0) + (+o), 0) >>> 0;
+const validIp = s => /^(\d{1,3})(\.\d{1,3}){3}$/.test(s) && s.split('.').every(o => +o <= 255);
+const validMask = s => { if (!validIp(s)) return false; const n = ipNum(s); return n !== 0 && ((~n >>> 0) & ((~n >>> 0) + 1)) === 0; };
+const pcsOf = () => net.devs.filter(d => d.type === 'pc');
+const switchOf = () => net.devs.find(d => d.type === 'switch');
+const cabled = pc => { const sw = switchOf(); return sw && net.links.some(l => (l.a === pc.id && l.b === sw.id) || (l.b === pc.id && l.a === sw.id)); };
+const allCabled = () => pcsOf().length > 0 && pcsOf().every(cabled);
+const sameNet = (a, b) => a.ip && b.ip && a.mask === b.mask && ((ipNum(a.ip) & ipNum(a.mask)) >>> 0) === ((ipNum(b.ip) & ipNum(b.mask)) >>> 0);
+
+function updateChecks() {
+  const pcs = pcsOf(), two = pcs.slice(0, 2);
+  const c = {
+    pcs: pcs.length >= 2,
+    sw: !!switchOf(),
+    cab: pcs.length >= 2 && two.every(cabled),
+    ip: pcs.length >= 2 && two.every(p => p.ip),
+    net: pcs.length >= 2 && sameNet(two[0], two[1]),
+  };
+  $$('#bChecks li').forEach(li => li.classList.toggle('ok', !!c[li.dataset.c]));
+  if (Object.values(c).every(Boolean) && !state.builderReady) { state.builderReady = true; save(); hint('All set! Try a ping in the command line below.'); }
+}
+
+/* ---------- terminal ---------- */
+const out = $('#termOut'), termPc = $('#termPc'), termCmd = $('#termCmd');
+const print = t => { out.textContent += t + '\n'; out.scrollTop = out.scrollHeight; };
+function updateTermPcs() {
+  const cur = termPc.value; termPc.innerHTML = '';
+  const pcs = pcsOf();
+  if (!pcs.length) { termPc.innerHTML = '<option value="">(no PC)</option>'; return; }
+  pcs.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; termPc.appendChild(o); });
+  if (pcs.some(p => p.id === cur)) termPc.value = cur;
+}
+let busy = false;
+$('#termForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (busy) return;
+  const cmd = termCmd.value.trim(); termCmd.value = '';
+  const src = byId(termPc.value);
+  print(`${src ? src.name : 'PC'} C:\\> ${cmd}`);
+  if (!cmd) return;
+  if (/^(cls|clear)$/i.test(cmd)) { out.textContent = ''; return; }
+  if (/^ipconfig$/i.test(cmd)) {
+    if (!src) { print('Add a PC first.'); return; }
+    print(`\nFastEthernet0 Connection:\n   IPv4 Address......: ${src.ip || '0.0.0.0'}\n   Subnet Mask.......: ${src.ip ? src.mask : '0.0.0.0'}\n`); return;
+  }
+  if (/^help$/i.test(cmd)) { print('Commands you can try: ping <address>, ipconfig, cls'); return; }
+  const m = cmd.match(/^ping\s+(\S+)$/i);
+  if (!m) { print('Invalid Command. Try:  ping 192.168.1.11  (or type help)'); return; }
+  if (!src) { print('Add a PC to the canvas first.'); return; }
+  const target = m[1];
+  if (!validIp(target)) { print(`Ping request could not find host ${target}. Check the address and try again.`); return; }
+  busy = true; await ping(src, target); busy = false;
+});
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function ping(src, target) {
+  print(`\nPinging ${target} with 32 bytes of data:\n`);
+  const dst = net.devs.find(d => d.type === 'pc' && d.ip === target);
+  let problem = null;
+  if (!src.ip) problem = `${src.name} has no IP address yet. Click it and set one.`;
+  else if (target === src.ip) problem = null; // loopback-ish: replies from self
+  else if (!cabled(src)) problem = `${src.name} isn't plugged into the switch.`;
+  else if (!dst) problem = `No PC on the canvas has the address ${target}. Check for typos.`;
+  else if (!cabled(dst)) problem = `${dst.name} isn't plugged into the switch.`;
+  else if (!sameNet(src, dst)) problem = `${src.name} (${src.ip}) and ${dst.name} (${dst.ip}) aren't in the same network. Check the first three numbers and the subnet masks.`;
+  let ok = 0;
+  for (let i = 0; i < 4; i++) {
+    if (!problem && target !== src.ip) await animatePacket(src, dst);
+    else await sleep(500);
+    const firstLoss = !problem && target !== src.ip && i === 0 && !pingWarm.has(src.id + '>' + dst.id);
+    if (problem || firstLoss) print('Request timed out.');
+    else { ok++; print(`Reply from ${target}: bytes=32 time<1ms TTL=128`); }
+  }
+  if (!problem && dst) { pingWarm.add(src.id + '>' + dst.id); pingWarm.add(dst.id + '>' + src.id); }
+  print(`\nPing statistics for ${target}:\n    Packets: Sent = 4, Received = ${ok}, Lost = ${4 - ok} (${(4 - ok) * 25}% loss)\n`);
+  if (problem) { print('Hint: ' + problem + '\n'); msg(problem, 'bad'); }
+  else if (ok === 3) { print('The first one timed out while the PC found its neighbour. That\'s normal. Ping again and all four should reply.\n'); msg('It works! 🎉', 'good'); }
+  else msg('It works! 🎉', 'good');
+}
+const pingWarm = new Set();
+async function animatePacket(a, b) {
+  const sw = switchOf(); const path = [a, sw, b, sw, a];
+  const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 8); dot.setAttribute('class', 'packet'); fxG.appendChild(dot);
+  for (let s = 0; s < path.length - 1; s++) {
+    const p = path[s], q = path[s + 1]; const t0 = performance.now(), dur = 150;
+    await new Promise(res => { const step = now => { const k = Math.min(1, (now - t0) / dur); dot.setAttribute('cx', p.x + (q.x - p.x) * k); dot.setAttribute('cy', p.y + (q.y - p.y) * k); k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
+  }
+  dot.remove();
+}
+
+render(); refresh();
+})();
+</script>
+</body>
+</html>
